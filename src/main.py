@@ -74,11 +74,16 @@ def main(now=None, fetch=None):
         return 0
 
     written = [state.write_proof(key, p) for p in new_proofs]
+    pings = state.summary_pings(views)
     try:
         if scan["summary_message_id"]:
-            discord.edit_message(webhook, scan["summary_message_id"], text, state.summary_pings(views))
-        else:
-            scan["summary_message_id"] = discord.post_message(webhook, text, state.summary_pings(views))
+            try:
+                discord.edit_message(webhook, scan["summary_message_id"], text, pings)
+            except discord.MessageNotFound:
+                print("The old summary was deleted; posting a new one.")
+                scan["summary_message_id"] = None
+        if not scan["summary_message_id"]:
+            scan["summary_message_id"] = discord.post_message(webhook, text, pings)
     except Exception as exc:
         print(f"Posting to Discord failed: {exc}", file=sys.stderr)
         return 1

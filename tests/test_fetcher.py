@@ -13,8 +13,10 @@ class FakeActor:
     def __init__(self, client):
         self.client = client
 
-    def call(self, run_input, run_timeout):
+    def call(self, run_input, run_timeout, max_total_charge_usd):
         self.client.calls.append(run_input)
+        self.client.actors.append(self.actor_id)
+        self.client.charge_caps.append(max_total_charge_usd)
         outcome = self.client.outcomes.pop(0)
         if isinstance(outcome, Exception):
             raise outcome
@@ -22,42 +24,54 @@ class FakeActor:
 
 
 class FakeClient:
+    """Returns `outcomes` in order, one per actor call; every dataset holds `rows`."""
     def __init__(self, outcomes, rows=()):
         self.outcomes = list(outcomes)
         self.rows = list(rows)
-        self.calls = []
+        self.calls, self.actors, self.charge_caps = [], [], []
 
     def actor(self, actor_id):
-        assert actor_id == fetcher.ACTOR_ID
-        return FakeActor(self)
+        a = FakeActor(self)
+        a.actor_id = actor_id
+        return a
 
     def dataset(self, dataset_id):
         return FakeDataset(self.rows)
 
 
 OK_RUN = {"status": "SUCCEEDED", "defaultDatasetId": "ds"}
+SINCE, UNTIL = "2026-10-11T16:00:00Z", "2026-10-18T15:59:59Z"
 
 
-def test_fails_twice_returns_not_ok():
+def test_search_first_then_timeline_then_retry():
     sleeps = []
-    client = FakeClient([RuntimeError("x"), RuntimeError("y")])
-    result = fetcher.fetch(["a"], "s", "u", client=client, sleep=sleeps.append)
-    assert not result.ok and "y" in result.error
-    assert len(client.calls) == 2 and sleeps == [fetcher.RETRY_DELAY_SECS]
+    client = FakeClient([RuntimeError(f"e{i}") for i in range(4)])
+    result = fetcher.fetch(["a"], SINCE, UNTIL, client=client, sleep=sleeps.append)
+    assert not result.ok and "e3" in result.error
+    assert client.actors == [fetcher.SEARCH_ACTOR, fetcher.TIMELINE_ACTOR] * 2
+    assert sleeps == [fetcher.RETRY_DELAY_SECS]
 
 
-def test_failed_run_status_is_retried(rows):
+def test_falls_back_to_timeline(rows):
     client = FakeClient([{"status": "FAILED"}, OK_RUN], rows)
-    result = fetcher.fetch(["a"], "s", "u", client=client, sleep=lambda s: None)
-    assert result.ok and len(client.calls) == 2
+    result = fetcher.fetch(["a"], SINCE, UNTIL, client=client, sleep=lambda s: None)
+    assert result.ok and client.actors == [fetcher.SEARCH_ACTOR, fetcher.TIMELINE_ACTOR]
     assert len(result.tweets) == 6
     assert set(result.profiles) == {"handle_mark", "handle_a", "handle_b"}
 
 
-def test_input_has_spend_cap():
-    client = FakeClient([OK_RUN])
-    fetcher.fetch(["a", "b", "c"], "2026-10-11T16:00:00Z", "2026-10-18T15:59:59Z", client=client)
+def test_search_input():
+    client = FakeClient([OK_RUN], [{"type": "tweet", "author.userName": "a", "url": "https://x.com/a/status/1",
+                                    "createdAt": "2026-10-14T00:00:00Z"}])
+    fetcher.fetch(["Jadeadcs", "robneodev", "Fuzz1_"], SINCE, UNTIL, client=client)
     sent = client.calls[0]
+    assert sent["searchTerms"][0] == "from:Jadeadcs since:2026-10-10 until:2026-10-19 -filter:retweets -filter:replies"
+    assert sent["sort"] == "Latest" and sent["maxItems"] == 60
+    assert client.charge_caps == [fetcher.MAX_CHARGE_USD]
+
+
+def test_timeline_input():
+    sent = fetcher.build_input(["a", "b", "c"], SINCE, UNTIL)
     assert sent["maxItems"] == 60 and sent["twitterHandles"] == ["a", "b", "c"]
     assert sent["includeRetweets"] is False
 
@@ -65,8 +79,26 @@ def test_input_has_spend_cap():
 def test_apify_client_v3_run_model(rows):
     from types import SimpleNamespace
     run = SimpleNamespace(status="SUCCEEDED", default_dataset_id="ds")
-    result = fetcher.fetch(["a"], "s", "u", client=FakeClient([run], rows))
+    result = fetcher.fetch(["a"], SINCE, UNTIL, client=FakeClient([run], rows))
     assert result.ok and len(result.tweets) == 6
+
+
+def test_fake_row_with_mismatched_id_is_dropped():
+    # A real snowflake ID minted 2022-10-28, claiming to be from Oct 2026.
+    row = {"type": "tweet", "author.userName": "a", "createdAt": "2026-10-14T00:00:00Z",
+           "url": "https://x.com/a/status/1585841080431321088"}
+    assert fetcher.normalise([row])[0] == []
+
+
+def test_lookup_tries_both_actors():
+    row = {"type": "tweet", "author.userName": "a", "createdAt": "2026-10-14T00:00:00Z",
+           "url": "https://x.com/a/status/5"}
+    client = FakeClient([OK_RUN, OK_RUN], [{"noResults": True}])
+    assert fetcher.lookup_tweet("https://x.com/a/status/5", "5", client=client) is None
+    assert client.actors == [fetcher.TIMELINE_ACTOR, fetcher.SEARCH_ACTOR]
+    assert client.calls[1] == {"startUrls": ["https://x.com/a/status/5"], "maxItems": 1}
+    client = FakeClient([RuntimeError("down"), OK_RUN], [row])
+    assert fetcher.lookup_tweet("https://x.com/a/status/5", "5", client=client)["author"] == "a"
 
 
 def test_real_actor_output_shape():

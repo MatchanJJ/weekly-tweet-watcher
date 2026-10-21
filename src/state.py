@@ -231,9 +231,14 @@ def refresh_summary(key, members, now, webhook_url=None):
     webhook_url = webhook_url or os.environ["DISCORD_WEBHOOK_URL"]
     closed = scan.get("phase") == FINAL
     views = views_for(key, members, scan=scan)
-    discord.edit_message(webhook_url, scan["summary_message_id"],
-                         render_summary(key, views, now, closed=closed),
-                         [] if closed else summary_pings(views))
+    try:
+        discord.edit_message(webhook_url, scan["summary_message_id"],
+                             render_summary(key, views, now, closed=closed),
+                             [] if closed else summary_pings(views))
+    except discord.MessageNotFound:
+        # Summary was deleted; the proof is still saved and the verdict will include it.
+        print("summary message not found (deleted?); skipping edit")
+        return False
     return True
 
 

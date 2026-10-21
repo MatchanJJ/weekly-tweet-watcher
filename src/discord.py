@@ -19,12 +19,18 @@ def payload(content, users=()):
     }
 
 
+class MessageNotFound(Exception):
+    """The message (or webhook) is gone, e.g. someone deleted the summary."""
+
+
 def _send(method, url, body, session):
     for attempt in range(2):
         resp = session.request(method, url, json=body, timeout=30)
         if resp.status_code == 429 and attempt == 0:
             time.sleep(float(resp.json().get("retry_after", 1)))
             continue
+        if resp.status_code == 404:
+            raise MessageNotFound(f"Discord returned 404 for {method}")
         resp.raise_for_status()
         return resp
 

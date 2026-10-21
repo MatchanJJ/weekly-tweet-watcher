@@ -108,3 +108,15 @@ def test_nudge_pings_proof_mode_member_without_proof(env, members, tmp_state):
                                      "verified_by": "lookup", "at": "x"})
     nudge.main(now=sunday)
     assert len(env.posts) == 1
+
+
+def test_deleted_summary_is_reposted(env, rows, monkeypatch):
+    from src import discord
+    main.main(now=SCAN_AT, fetch=fixture_fetch(rows, []))
+
+    def gone(*a, **k):
+        raise discord.MessageNotFound("404")
+    monkeypatch.setattr(discord, "edit_message", gone)
+    assert main.main(now=SCAN_AT, fetch=fixture_fetch(rows, [])) == 0
+    assert len(env.posts) == 2
+    assert state.load_scan(KEY)["summary_message_id"] == "9002"

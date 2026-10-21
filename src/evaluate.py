@@ -72,6 +72,9 @@ def evaluate(members, fetch_result, start, end):
             results.append(MemberResult(member, COMPLIED, tweets))
             continue
         reason = profile_error(fetch_result.profiles.get(handle))
+        if not reason and handle not in fetch_result.profiles and getattr(fetch_result, "unreadable", 0):
+            # The actor couldn't read some account without saying which; it may be this one.
+            reason = "scraper couldn't read this account"
         if reason:
             results.append(MemberResult(member, UNVERIFIED, reason=reason))
         else:

@@ -60,3 +60,10 @@ def test_dry_run_does_not_post(capsys):
             raise AssertionError("should not post")
     assert discord.post_message("https://hook", "hello", dry_run=True, session=Boom()) is None
     assert '"content": "hello"' in capsys.readouterr().out
+
+
+def test_404_raises_message_not_found():
+    import pytest
+    s = FakeSession(FakeResp(404))
+    with pytest.raises(discord.MessageNotFound):
+        discord.edit_message("https://hook", "42", "x", session=s)
