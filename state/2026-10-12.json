@@ -1,0 +1,23 @@
+{
+  "week_start": "2026-10-12",
+  "phase": "provisional",
+  "summary_message_id": "1562521668667183226",
+  "scanned_at": "2026-10-22T01:43:04.605393+08:00",
+  "members": {
+    "jadeadcs": {
+      "status": "flagged",
+      "reason": "",
+      "tweets": []
+    },
+    "robneodev": {
+      "status": "flagged",
+      "reason": "",
+      "tweets": []
+    },
+    "fuzz1_": {
+      "status": "flagged",
+      "reason": "",
+      "tweets": []
+    }
+  }
+}
