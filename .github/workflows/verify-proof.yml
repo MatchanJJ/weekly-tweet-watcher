@@ -1,0 +1,27 @@
+name: verify-proof
+
+on:
+  repository_dispatch:
+    types: [verify-proof]
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # PAYLOAD holds the interaction token; the script never prints it.
+      - run: python -m src.verify_proof
+        env:
+          PAYLOAD: ${{ toJson(github.event.client_payload) }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}

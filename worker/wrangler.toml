@@ -1,0 +1,12 @@
+name = "tweet-watcher"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# Secrets (set with `npx wrangler secret put <NAME>`, never committed):
+#   DISCORD_PUBLIC_KEY  Developer Portal → General Information → Public Key
+#   MEMBERS             {"<discord_id>": "<x_handle>", ...}  (print with scripts/register_commands.py --members)
+#   GH_REPO             <owner>/weekly-tweet-watcher
+#   GH_TOKEN            fine-grained token, this repo only, Contents: read & write
+
+[vars]
+APPEAL_DAYS = "1"

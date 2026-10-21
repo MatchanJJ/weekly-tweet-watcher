@@ -1,0 +1,41 @@
+name: weekly-tweet-check
+
+on:
+  schedule:
+    - cron: "5 0 * * 1"          # Monday 00:05
+      timezone: "Asia/Manila"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        type: boolean
+        default: true
+      week_start:
+        description: "Monday to judge, YYYY-MM-DD (blank = last week)"
+        required: false
+      extra_links:
+        description: "Tweet URLs to accept as proof without a lookup, space-separated"
+        required: false
+
+concurrency: weekly-tweet-check
+
+permissions:
+  contents: write                # commits state/
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: python -m src.main
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          WEEK_START: ${{ inputs.week_start }}
+          EXTRA_LINKS: ${{ inputs.extra_links }}
