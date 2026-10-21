@@ -49,3 +49,9 @@ def test_appeal_window():
     assert not is_open_week(last, datetime(2026, 10, 27, 0, 0, tzinfo=MNL))
     assert open_weeks(datetime(2026, 10, 26, 9, tzinfo=MNL)) == [last, datetime(2026, 10, 26, tzinfo=MNL)]
     assert open_weeks(datetime(2026, 10, 27, 9, tzinfo=MNL)) == [datetime(2026, 10, 26, tzinfo=MNL)]
+
+
+def test_week_start_garbage_not_echoed():
+    with pytest.raises(ValueError) as err:
+        judged_week(week_start="apify_api_SECRET")
+    assert "SECRET" not in str(err.value) and "2026-10-12" in str(err.value)

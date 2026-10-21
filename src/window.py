@@ -1,4 +1,5 @@
 """Manila Mon–Sun week bounds and UTC conversion."""
+import re
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -32,10 +33,12 @@ def judged_week(now=None, week_start=None):
     `week_start` ("YYYY-MM-DD", a Monday) overrides it for re-checks.
     """
     if week_start:
+        # Don't echo bad input: in Actions it may be a pasted secret.
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", week_start.strip()):
+            raise ValueError("week_start must be a date like 2026-10-12 (a Monday), or blank for last week")
         start = datetime.fromisoformat(week_start.strip()).replace(tzinfo=MNL)
         if start.weekday() != 0:
-            raise ValueError(f"WEEK_START must be a Monday, got {week_start} ({start:%A})")
-        start = start.replace(hour=0, minute=0, second=0, microsecond=0)
+            raise ValueError(f"week_start must be a Monday, got {week_start} ({start:%A})")
     else:
         now = (now or datetime.now(MNL)).astimezone(MNL)
         this_monday = (now - timedelta(days=now.weekday())).replace(

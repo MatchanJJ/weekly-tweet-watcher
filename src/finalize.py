@@ -19,7 +19,11 @@ def main(now=None):
         print("DISCORD_WEBHOOK_URL is not set", file=sys.stderr)
         return 1
 
-    start, _ = judged_week(now=now, week_start=os.environ.get("WEEK_START") or None)
+    try:
+        start, _ = judged_week(now=now, week_start=os.environ.get("WEEK_START") or None)
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        return 1
     key = state.week_key(start)
     scan = state.load_scan(key)
     if scan is None:

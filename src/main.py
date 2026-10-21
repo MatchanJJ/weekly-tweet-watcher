@@ -31,7 +31,11 @@ def main(now=None, fetch=None):
         return 1
 
     members = state.load_members()
-    start, end = judged_week(now=now, week_start=os.environ.get("WEEK_START") or None)
+    try:
+        start, end = judged_week(now=now, week_start=os.environ.get("WEEK_START") or None)
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        return 1
     key = state.week_key(start)
     existing = state.load_scan(key) or {}
     if existing.get("phase") == state.FINAL:
