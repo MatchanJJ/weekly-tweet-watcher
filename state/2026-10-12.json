@@ -1,23 +1,37 @@
 {
   "week_start": "2026-10-12",
   "phase": "provisional",
-  "summary_message_id": "1562521668667183226",
-  "scanned_at": "2026-10-22T01:45:15.149168+08:00",
+  "summary_message_id": "1562526643271114772",
+  "scanned_at": "2026-10-22T02:02:41.125582+08:00",
   "members": {
     "jadeadcs": {
-      "status": "flagged",
-      "reason": "",
+      "status": "unverified",
+      "reason": "scraper couldn't read this account",
       "tweets": []
     },
     "robneodev": {
-      "status": "flagged",
+      "status": "complied",
       "reason": "",
-      "tweets": []
+      "tweets": [
+        {
+          "id": "2111816032117825781",
+          "url": "https://x.com/robneodev/status/2111816032117825781"
+        },
+        {
+          "id": "2111816834118984052",
+          "url": "https://x.com/robneodev/status/2111816834118984052"
+        }
+      ]
     },
     "fuzz1_": {
-      "status": "flagged",
+      "status": "complied",
       "reason": "",
-      "tweets": []
+      "tweets": [
+        {
+          "id": "2111794105609306461",
+          "url": "https://x.com/Fuzz1_/status/2111794105609306461"
+        }
+      ]
     }
   }
 }
