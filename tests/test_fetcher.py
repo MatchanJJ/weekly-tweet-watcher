@@ -67,3 +67,32 @@ def test_apify_client_v3_run_model(rows):
     run = SimpleNamespace(status="SUCCEEDED", default_dataset_id="ds")
     result = fetcher.fetch(["a"], "s", "u", client=FakeClient([run], rows))
     assert result.ok and len(result.tweets) == 6
+
+
+def test_real_actor_output_shape():
+    """Rows as the actor actually returns them (tests/fixtures/run_real.json)."""
+    import json
+    from datetime import datetime, timezone
+    from pathlib import Path
+    rows = json.loads((Path(__file__).parent / "fixtures" / "run_real.json").read_text(encoding="utf-8"))
+    tweets, profiles = fetcher.normalise(rows)
+    assert len(tweets) == 3 and profiles == {}
+    t = tweets[0]
+    assert t["author"] == "robneodev" and t["id"] == "2111816834118984052"
+    assert t["created_at"] == datetime(2026, 10, 18, 13, 49, 3, tzinfo=timezone.utc)
+    assert t["text"].startswith("Guys") and not t["is_retweet"]
+
+
+def test_nested_author_and_id_from_url():
+    row = {"type": "tweet", "author": {"userName": "Fuzz1_"}, "createdAt": "2026-10-14T00:00:00Z",
+           "url": "https://x.com/Fuzz1_/status/123"}
+    t = fetcher.normalise([row])[0][0]
+    assert (t["author"], t["id"]) == ("fuzz1_", "123")
+
+
+def test_profile_rows_and_retweet_text():
+    rows = [{"type": "profile", "userName": "handle_b", "error": "protected"},
+            {"type": "tweet", "author.userName": "a", "createdAt": "Sun Oct 18 13:49:03 +0000 2026",
+             "fullText": "RT @someone: hi", "url": "https://x.com/a/status/1"}]
+    tweets, profiles = fetcher.normalise(rows)
+    assert "handle_b" in profiles and tweets[0]["is_retweet"] is True
