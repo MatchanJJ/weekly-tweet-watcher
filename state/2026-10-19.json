@@ -1,6 +1,6 @@
 {
   "week_start": "2026-10-19",
-  "phase": "provisional",
+  "phase": "final",
   "summary_message_id": "1563981763569655831",
   "scanned_at": "2026-10-26T02:55:20.268244+08:00",
   "members": {
@@ -18,6 +18,25 @@
       "status": "unverified",
       "reason": "timeline: the scraper couldn't read any account",
       "tweets": []
+    }
+  },
+  "final_message_id": "1564382982821650545",
+  "finalized_at": "2026-10-27T04:59:27.698202+08:00",
+  "verdict": {
+    "jadeadcs": {
+      "status": "missed",
+      "posts": 0,
+      "note": ""
+    },
+    "robneodev": {
+      "status": "missed",
+      "posts": 0,
+      "note": ""
+    },
+    "fuzz1_": {
+      "status": "missed",
+      "posts": 0,
+      "note": ""
     }
   }
 }
