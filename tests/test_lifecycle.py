@@ -14,7 +14,7 @@ FINAL_AT = datetime(2026, 10, 20, 0, 5, tzinfo=MNL)
 
 @pytest.fixture
 def env(tmp_state, fake_discord, monkeypatch):
-    monkeypatch.setenv("APIFY_TOKEN", "fake")
+    monkeypatch.setenv("SORSA_API_KEY", "fake")
     for name in ("DRY_RUN", "WEEK_START", "EXTRA_LINKS"):
         monkeypatch.delenv(name, raising=False)
     return fake_discord

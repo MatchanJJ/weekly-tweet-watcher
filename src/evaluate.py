@@ -44,17 +44,13 @@ def kind_allowed(tweet, allow_replies=ALLOW_REPLIES, allow_quotes=ALLOW_QUOTES):
 
 
 def profile_error(row):
-    """Return a reason string if the actor's profile row reports a problem, else None."""
+    """Return a reason string if the fetcher couldn't read this account, else None."""
     if not row:
         return None
-    for key in ("error", "errorMessage", "errorDescription"):
-        if row.get(key):
-            return str(row[key])
-    if row.get("isProtected") or row.get("protected"):
+    if row.get("error"):
+        return str(row["error"])
+    if row.get("protected"):
         return "account is protected"
-    # The actor doesn't charge for protected, suspended or missing accounts.
-    if row.get("chargedForThis") is False:
-        return str(row.get("message") or "actor could not read this account")
     return None
 
 
@@ -72,9 +68,6 @@ def evaluate(members, fetch_result, start, end):
             results.append(MemberResult(member, COMPLIED, tweets))
             continue
         reason = profile_error(fetch_result.profiles.get(handle))
-        if not reason and handle not in fetch_result.profiles and getattr(fetch_result, "unreadable", 0):
-            # The actor couldn't read some account without saying which; it may be this one.
-            reason = "scraper couldn't read this account"
         if reason:
             results.append(MemberResult(member, UNVERIFIED, reason=reason))
         else:

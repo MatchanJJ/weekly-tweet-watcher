@@ -8,9 +8,8 @@ def run(rows):
 
 
 def tweet(handle, created, rt=False, reply=False):
-    return {"itemType": "tweet", "id": created, "url": f"https://x.com/{handle}/status/1",
-            "createdAt": created, "authorUserName": handle,
-            "isRetweet": rt, "isQuote": False, "isReply": reply}
+    return {"id": "1", "created_at": created, "user": {"username": handle},
+            "retweeted_status": {"id": "2"} if rt else None, "is_quote_status": False, "is_reply": reply}
 
 
 def statuses(results):
@@ -44,14 +43,15 @@ def test_reply_excluded_by_default(members, week):
     assert statuses(results)["handle_a"] == FLAGGED
 
 
-def test_actor_failure_is_unverified_for_all(members, week):
+def test_fetch_failure_is_unverified_for_all(members, week):
     results = evaluate(members, FetchResult(ok=False, error="boom"), *week)
     assert set(statuses(results).values()) == {UNVERIFIED}
 
 
-def test_protected_account_is_unverified(members, week):
-    rows = [{"itemType": "profile", "userName": "handle_b", "chargedForThis": False,
-             "error": "This account is protected"}]
-    results = evaluate(members, run(rows), *week)
-    assert statuses(results)["handle_b"] == UNVERIFIED
-    assert statuses(results)["handle_a"] == FLAGGED
+def test_unreadable_or_protected_account_is_unverified(members, week):
+    result = FetchResult(ok=True, profiles={"handle_b": {"error": "HTTP 404: User not found"},
+                                            "handle_a": {"username": "handle_a", "protected": True},
+                                            "handle_mark": {"username": "handle_mark"}})
+    results = evaluate(members, result, *week)
+    assert statuses(results) == {"handle_mark": FLAGGED, "handle_a": UNVERIFIED, "handle_b": UNVERIFIED}
+    assert results[2].reason == "HTTP 404: User not found"

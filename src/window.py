@@ -52,8 +52,8 @@ def to_utc_iso(dt):
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def actor_bounds(start, end):
-    """`since`/`until` strings for the actor; `until` is inclusive, so end − 1s."""
+def scan_bounds(start, end):
+    """`since`/`until` strings for the scan; `until` is inclusive, so end − 1s."""
     return to_utc_iso(start), to_utc_iso(end - timedelta(seconds=1))
 
 

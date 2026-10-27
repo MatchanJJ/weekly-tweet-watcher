@@ -16,16 +16,16 @@ Statuses: ✅ complied · 🚩 flagged (no posts found yet) · ⚠️ unverified
 
 If the bot can't see a submitted tweet, the proof waits for **2 vouches**. The other members open the link and run `/vouch member:@name`. Nobody can vouch for themselves.
 
-The full design is in [docs/](docs/). Every scan, proof, vouch and verdict is committed under `state/` as a permanent record.
+Every scan, proof, vouch and verdict is committed under `state/` as a permanent record.
 
 ## Setup
 
 ### v1 (scan + Discord summary)
-1. Create an Apify account and copy the API token.
+1. Create a [Sorsa](https://api.sorsa.io) account and copy the API key. A scan uses about one or two requests per scanned member. `/submit` checks links through X's free embed endpoint and only falls back to Sorsa if X won't show the tweet.
 2. Create a Discord webhook in the group channel (Server Settings → Integrations → Webhooks).
-3. Push to a **private** GitHub repo. Add the `APIFY_TOKEN` and `DISCORD_WEBHOOK_URL` repo secrets.
+3. Push to a **private** GitHub repo. Add the `SORSA_API_KEY` and `DISCORD_WEBHOOK_URL` repo secrets.
 4. Go to Settings → Actions → General → Workflow permissions and choose **Read and write**, so the workflows can commit `state/`.
-5. Fill in `members.json`. For any account the scraper can't see, add `"verify_mode": "proof"`.
+5. Fill in `members.json`. For any account the scraper can't see, add `"verify_mode": "proof"`. For someone who sometimes blogs instead, add `"blog": "https://their.site"`: if the scan finds no tweet, a blog post dated that week counts. This reads the post list from the site's script, so it currently only works for chicocaine.dev's layout ([src/blog.py](src/blog.py)).
 
 ### v2 (`/submit` and `/vouch`)
 1. In the [Developer Portal](https://discord.com/developers/applications), create an application called **Tweet Watcher**. Copy its **Application ID** and **Public Key**.

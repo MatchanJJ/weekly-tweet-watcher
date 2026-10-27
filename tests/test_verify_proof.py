@@ -21,7 +21,7 @@ def link(handle, dt):
 
 
 def lookup_ok(author=None, **flags):
-    """A fake Apify lookup that returns the tweet as public."""
+    """A fake Sorsa lookup that returns the tweet as public."""
     def lookup(url, tweet_id):
         handle = url.split("/")[3]
         created = datetime.fromtimestamp(((int(tweet_id) >> 22) + X_EPOCH_MS) / 1000, tz=timezone.utc)

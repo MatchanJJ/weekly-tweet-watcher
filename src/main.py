@@ -3,9 +3,9 @@ import os
 import sys
 from datetime import datetime
 
-from . import discord, fetcher, manual, state
-from .evaluate import FLAGGED, evaluate
-from .window import MNL, actor_bounds, judged_week
+from . import blog, discord, fetcher, manual, state
+from .evaluate import COMPLIED, FLAGGED, evaluate
+from .window import MNL, scan_bounds, judged_week
 
 
 def env_flag(name):
@@ -18,13 +18,31 @@ def scan_entry(result):
                        for t in result.tweets]}
 
 
-def main(now=None, fetch=None):
+def check_blogs(members, entries, start, end, get=None):
+    """Members with a `blog` who have no qualifying tweet pass if they published a
+    post that week. If the blog can't be read, the tweet result stands."""
+    for m in members:
+        h = state.handle_of(m)
+        if not m.get("blog") or entries[h]["status"] == COMPLIED:
+            continue
+        try:
+            found = blog.posts_in(m["blog"], start, end, get)
+        except Exception as exc:
+            print(f"  blog check for {m['name']} failed: {type(exc).__name__}: {exc}")
+            continue
+        if found:
+            print(f"  {m['name']}: no tweet, but blogged: {', '.join(p['title'] for p in found)}")
+            entries[h] = {"status": COMPLIED, "reason": "blog post",
+                          "tweets": [{"id": p["id"], "url": p["url"]} for p in found]}
+
+
+def main(now=None, fetch=None, blog_get=None):
     now = now or datetime.now(MNL)
     fetch = fetch or fetcher.fetch
     dry_run = env_flag("DRY_RUN")
     webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
-    if not os.environ.get("APIFY_TOKEN"):
-        print("APIFY_TOKEN is not set", file=sys.stderr)
+    if not os.environ.get("SORSA_API_KEY"):
+        print("SORSA_API_KEY is not set", file=sys.stderr)
         return 1
     if not webhook and not dry_run:
         print("DISCORD_WEBHOOK_URL is not set (use DRY_RUN=true to print instead)", file=sys.stderr)
@@ -42,7 +60,7 @@ def main(now=None, fetch=None):
         print(f"Week {key} is already final; nothing to do.")
         return 0
 
-    since, until = actor_bounds(start, end)
+    since, until = scan_bounds(start, end)
     print(f"Judging {start:%Y-%m-%d %H:%M} – {end:%Y-%m-%d %H:%M} Manila ({since} → {until})")
 
     scanned = [m for m in members if m.get("verify_mode") != "proof"]
@@ -52,6 +70,7 @@ def main(now=None, fetch=None):
         result = fetch([m["x_handle"].lstrip("@") for m in scanned], since, until)
         for r in evaluate(scanned, result, start, end):
             entries[r.handle] = scan_entry(r)
+    check_blogs(members, entries, start, end, blog_get)
 
     scan = {"week_start": key, "phase": state.PROVISIONAL,
             "summary_message_id": existing.get("summary_message_id"),

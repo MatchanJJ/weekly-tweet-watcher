@@ -22,6 +22,6 @@ jobs:
       - run: python -m src.verify_proof
         env:
           PAYLOAD: ${{ toJson(github.event.client_payload) }}
-          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          SORSA_API_KEY: ${{ secrets.SORSA_API_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}

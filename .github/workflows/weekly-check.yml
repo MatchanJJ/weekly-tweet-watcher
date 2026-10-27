@@ -34,7 +34,7 @@ jobs:
       - run: python -m pytest -q
       - run: python -m src.main
         env:
-          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          SORSA_API_KEY: ${{ secrets.SORSA_API_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
           WEEK_START: ${{ inputs.week_start }}

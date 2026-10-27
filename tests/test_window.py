@@ -2,7 +2,7 @@ from datetime import datetime
 
 import pytest
 
-from src.window import (MNL, actor_bounds, format_range, is_open_week, judged_week,
+from src.window import (MNL, scan_bounds, format_range, is_open_week, judged_week,
                         open_weeks, week_start_of)
 
 
@@ -28,9 +28,9 @@ def test_week_start_must_be_monday():
         judged_week(week_start="2026-10-14")
 
 
-def test_actor_bounds_match_doc_example():
+def test_scan_bounds_match_doc_example():
     start, end = judged_week(week_start="2026-10-12")
-    assert actor_bounds(start, end) == ("2026-10-11T16:00:00Z", "2026-10-18T15:59:59Z")
+    assert scan_bounds(start, end) == ("2026-10-11T16:00:00Z", "2026-10-18T15:59:59Z")
 
 
 def test_format_range():
