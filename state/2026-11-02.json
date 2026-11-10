@@ -1,6 +1,6 @@
 {
   "week_start": "2026-11-02",
-  "phase": "provisional",
+  "phase": "final",
   "summary_message_id": "1569085031216058508",
   "scanned_at": "2026-11-09T04:23:31.214323+08:00",
   "members": {
@@ -38,6 +38,30 @@
           "url": "https://x.com/_chicocaine/status/2117856741060980989"
         }
       ]
+    }
+  },
+  "final_message_id": "1569504570986602648",
+  "finalized_at": "2026-11-10T08:10:49.433798+08:00",
+  "verdict": {
+    "jadeadcs": {
+      "status": "complied",
+      "posts": 1,
+      "note": "proof accepted"
+    },
+    "robneodev": {
+      "status": "complied",
+      "posts": 1,
+      "note": ""
+    },
+    "fuzz1_": {
+      "status": "complied",
+      "posts": 1,
+      "note": ""
+    },
+    "_chicocaine": {
+      "status": "complied",
+      "posts": 1,
+      "note": ""
     }
   }
 }
