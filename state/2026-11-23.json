@@ -1,6 +1,6 @@
 {
   "week_start": "2026-11-23",
-  "phase": "provisional",
+  "phase": "final",
   "summary_message_id": "1576729087282516060",
   "scanned_at": "2026-11-30T06:38:16.324166+08:00",
   "members": {
@@ -38,6 +38,30 @@
           "url": "https://chicocaine.dev/blog/entry_07"
         }
       ]
+    }
+  },
+  "final_message_id": "1577213447496532000",
+  "finalized_at": "2026-12-01T14:43:08.926895+08:00",
+  "verdict": {
+    "jadeadcs": {
+      "status": "complied",
+      "posts": 1,
+      "note": "proof accepted"
+    },
+    "robneodev": {
+      "status": "complied",
+      "posts": 1,
+      "note": ""
+    },
+    "fuzz1_": {
+      "status": "complied",
+      "posts": 1,
+      "note": ""
+    },
+    "_chicocaine": {
+      "status": "complied",
+      "posts": 1,
+      "note": ""
     }
   }
 }
