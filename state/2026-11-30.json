@@ -1,6 +1,6 @@
 {
   "week_start": "2026-11-30",
-  "phase": "provisional",
+  "phase": "final",
   "summary_message_id": "1579269136314531924",
   "scanned_at": "2026-12-07T06:44:27.608968+08:00",
   "members": {
@@ -23,6 +23,30 @@
       "status": "unverified",
       "reason": "@robneodev: ConnectTimeout: HTTPSConnectionPool(host='api.sorsa.io', port=443): Max retries exceeded with url: /v3/user-tweets (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.sorsa.io', port=443) at 0x788dd98be300>, 'Connection to api.sorsa.io timed out. (connect timeout=60)')); @Fuzz1_: ConnectTimeout: HTTPSConnectionPool(host='api.sorsa.io', port=443): Max retries exceeded with url: /v3/user-tweets (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.sorsa.io', port=443) at 0x788dd98be0c0>, 'Connection to api.sorsa.io timed out. (connect timeout=60)')); @_chicocaine: ConnectTimeout: HTTPSConnectionPool(host='api.sorsa.io', port=443): Max retries exceeded with url: /v3/user-tweets (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.sorsa.io', port=443) at 0x788dd98be9c0>, 'Connection to api.sorsa.io timed out. (connect timeout=60)'))",
       "tweets": []
+    }
+  },
+  "final_message_id": "1579723513026314251",
+  "finalized_at": "2026-12-08T12:57:15.146757+08:00",
+  "verdict": {
+    "jadeadcs": {
+      "status": "complied",
+      "posts": 1,
+      "note": "proof accepted"
+    },
+    "robneodev": {
+      "status": "missed",
+      "posts": 0,
+      "note": ""
+    },
+    "fuzz1_": {
+      "status": "missed",
+      "posts": 0,
+      "note": ""
+    },
+    "_chicocaine": {
+      "status": "missed",
+      "posts": 0,
+      "note": ""
     }
   }
 }
