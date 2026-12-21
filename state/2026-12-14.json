@@ -1,0 +1,57 @@
+{
+  "week_start": "2026-12-14",
+  "phase": "final",
+  "summary_message_id": "1584298669413367819",
+  "scanned_at": "2026-12-21T03:56:29.602853+08:00",
+  "members": {
+    "jadeadcs": {
+      "status": "flagged",
+      "reason": "proof mode",
+      "tweets": []
+    },
+    "robneodev": {
+      "status": "complied",
+      "reason": "",
+      "tweets": [
+        {
+          "id": "2134662518333423916",
+          "url": "https://x.com/robneodev/status/2134662518333423916"
+        }
+      ]
+    },
+    "fuzz1_": {
+      "status": "flagged",
+      "reason": "",
+      "tweets": []
+    },
+    "_chicocaine": {
+      "status": "flagged",
+      "reason": "",
+      "tweets": []
+    }
+  },
+  "final_message_id": "1584706515422683149",
+  "finalized_at": "2026-12-22T06:57:55.073530+08:00",
+  "verdict": {
+    "jadeadcs": {
+      "status": "complied",
+      "posts": 1,
+      "note": "proof accepted"
+    },
+    "robneodev": {
+      "status": "complied",
+      "posts": 1,
+      "note": ""
+    },
+    "fuzz1_": {
+      "status": "missed",
+      "posts": 0,
+      "note": ""
+    },
+    "_chicocaine": {
+      "status": "missed",
+      "posts": 0,
+      "note": ""
+    }
+  }
+}
